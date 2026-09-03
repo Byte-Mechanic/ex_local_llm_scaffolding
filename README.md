@@ -1,14 +1,91 @@
 # Local-LLM-Scaffolding
 
-> Disclaimer: This is a solo learning project, 
-> not ready for contributions yet.
+> Disclaimer: This is an experimental repo. I'm not accepting contributions.
 
-This LLM Scaffolding project Is meant to be local-first, private, while also trying to achieve close to Anthropic and Openai class performance in web research, memory management, and tool use. This project also has the constraint of limiting myself to 16gb of vram (and 32gb of system ram). Making something powerful that can run on a majority of consumer gaming hardware.
+This LLM Scaffolding project Is meant to be local-first, private, while also making smaller models actually useful for daily tasks through the use of tooling.
 
 ## Current Status:
-[07/18/2026] - The main loop is functional, the web_fetch, web_search, and bash is functional. Chats are not saved. Streaming is off. Basic chat compaction is functional.
+Working on legibility and setup.
 
-For roadmap details, jump to the end of the readme.
+## Architecture:
+
+The Agent object is the most top-level object in the scaffolding apart from the loop.
+The agent owns it's own:
+ - Context
+ - Tools
+Both are instantiated inside the agent.
+The Agent also controls it's own turn flow:
+```
+[User Message] 
+ ↓
+[Add User Msg to Context]
+ ↓
+[Generate Response]
+ ↓
+[ Tools in Response? ]→---[No]
+ ↓                  ↑      ↓
+[Yes]               \      |
+ ↓                   \     |
+[Add Assistant Msg]   \    |
+ ↓                     |   |
+[Execute tool]         |   |
+ ↓                     |   |
+[Add Tool Msg]         |   |
+ ↓                     |   |
+[Generate Response]→----   |
+                           |
+[ Add Assistant Msg ]←------
+ ↓
+[ Context Full? ]→--------
+ ↓                       ↓
+[Yes]                   [No]
+ ↓                       ↓
+[Display Context Full]   |
+ ↓                       |
+[ Return To User ]←-------
+
+```
+
+A Tool object is the interface between the agent and the tools.
+When the tool object is created, it builds a list of tools based on the folders with `tool.py` files inside. The folder name dictates the tool name. If any part of the build fails (no definition.json, JSON error in said .json, import error, no `run()`) the tool is removed from the list and moves onto the next.
+
+Here is a visual representation of how the tool loading works:
+
+```
+[TOOL HANDLER START]
+ ↓
+[For Tool Dir]←--------------------------------------
+ ↓                                                  |
+[Import Tool File]→-------[ERROR]---[Skip Tool]     |
+ ↓                                   ↑              |
+[Includes run()]→---------[No]→-------              |
+ ↓                                   ↑              |
+[definition.json Exists?]→[No/ERROR]→-              |
+ ↓                                                  |
+[Add Tool To List]                                  |
+ ↓                                                  |
+[Load Prompt Injection (Reccomended, not required)]→-
+```
+
+The Context Manager object is exactly that, it manages the data flow into the sacred context. Keeping the context organized, while not bloating that logic across the scaffolding. It includes functions to (re)build the system prompt, add messages (assistant, user, tool), and compact the history.
+
+it includes a `full_context` and  `working_context`. The `working_context` is made to be compacted, the `full_context` should be a full lossless record of the chat history.
+
+Everything in this manager is straightforward with the exception of compaction. Compaction works with a copy of the context, and with a smaller model(which allows longer context lengths on constrained hardware). The actual compaction quality is dictated by the compaction prompt, pulled from the `general_compaction.md` file. 
+
+The compaction prompt explicitly directs the model to keep certain pieces of the conversation verbatim while summarizing all other parts. This generally results in a 3-5k token summary/report.
+
+Here's a visual representation of the compaction mechanism:
+
+```
+[System Msg] [Conversation History] [Second-to-last Msg] [Last Msg]
+ |            |                      |                    |
+ |           [Generate Summary]      |                    |
+ ↘            ↙                      /                    |
+[Append to System Msg]              /                     |
+ ↓                                 ↙                      |
+[New System Msg] [Second-to-last Msg] [Last Msg]←----------
+```
 
 ## Usage:
 
@@ -78,22 +155,3 @@ Currently it only uses the `default_thinking` model.
 
 If you wish for one model to share all tasks, just make the directories all point to the same model.
 
-## TODO/Milestones:
- - [ ] [by 07/21/26] Complete file_edit tool
-        - Experimenting with a new (to me) architecture for iteration, to be
-          extended to the web_search tool.
- - [ ] [by 07/26/26] Optimize web_search tool
-        - web_search does not give the model a choice on what enters it's
-          context. This initial implementation was meant to be naive, but i'm
-          at the point where it needs to be expanded in order to keep context
-          tight.
- - [ ] [by 07/27/26] Role-based colors
-        - For easy separation in the terminal, easier on the eyes and user
-          friendly.
- - [ ] [by 08/10/26] Tests
-        - Need tests for sanity check. The program is getting large enough to
-          warrent the need for testing. The context manager is especially
-          important, i need to know that objects are being added to context
-          properly, and if related logic changes that it's working.
-
- - [ ] []

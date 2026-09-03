@@ -4,6 +4,7 @@ venv/
 dev/
 **/memory.md
 **/cfg.json
+**/config.ini
 **/llama/build/bin/*
 **/*.gguf
 **/*.BAK*
