@@ -2,7 +2,7 @@
 
 > Disclaimer: This is an experimental repo. I'm not accepting contributions.
 
-This LLM Scaffolding project Is meant to be local-first, private, while also making smaller models actually useful for daily tasks through the use of tooling.
+This LLM Scaffolding project tests different tooling and scaffolding approaches to make smaller model (4b-30b) outputs more reliable, and expand the models cababilities through heavy scaffolding.
 
 ## Current Status:
 Working on legibility and setup.
