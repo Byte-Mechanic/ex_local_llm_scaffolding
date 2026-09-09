@@ -30,6 +30,7 @@ dependencies = [
         "soupsieve",
         "typing_extensions",
         "urllib3",
+        "termcolor",
 ]
 
 [project.scripts]

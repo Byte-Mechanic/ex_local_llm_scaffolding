@@ -18,6 +18,7 @@ Usage:
 
 import json
 import logging
+from termcolor import cprint
 from ..tools.handler import Tools
 from ..llama.interface import LlamaInterface, GenerationResult
 from ..context.manager import ContextManager
@@ -65,13 +66,14 @@ class Agent:
                 a list of dicts directly pulled from the model's response.
         """
         for tool in tools:
-            print(f'\tCalling [{tool["function"]["name"]}]\n'
-                  f'\t\tWith Args: [{tool["function"]["arguments"]}]...')
+            cprint(f'\tCalling [{tool["function"]["name"]}]\n'
+                   f'\t\tWith Args: [{tool["function"]["arguments"]}]...', 
+                   'blue')
             tool_result: dict = self.tools.execute_tool(tool)
             self.context_manager.add_tool_msg(tool, tool_result['result'])
-            print(f'\t\t\tRESULT:'
-                  f'\n\t\t\t[{json.dumps(tool_result['result'], 
-                                            indent=4)[:50]}]...')
+            cprint(f'\t\t\tRESULT:'
+                   f'\n\t\t\t[{json.dumps(tool_result['result'], 
+                                indent=4)[:50]}]...', 'blue')
 
     def turn(self, msg):
         """Orchestrates the agent's turn.
@@ -90,14 +92,14 @@ class Agent:
         response = self.generate_local()
         while response['tools']:
             self.context_manager.add_assistant_msg(response)
-            print(f'\nASSISTANT:\n{response["response"]}')
+            cprint(f'\nASSISTANT:\n{response["response"]}', 'green')
             self.handle_tools(response['tools'])
             response = self.generate_local()
         if self.context_full_trigger == True:
-            print('[ Context is full. Please start a new chat. ]')
+            cprint('[ Context is full. Please start a new chat. ]', 'red')
             return
         self.context_manager.add_assistant_msg(response)
-        print(f'\nASSISTANT:\n{response["response"]}')
+        cprint(f'\nASSISTANT:\n{response["response"]}', 'green')
 
     def generate_local(self) -> GenerationResult:
         """Generates a single response
