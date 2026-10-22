@@ -155,8 +155,6 @@ class ContextManager:
         ## needed, and update the working_context
         logger.info(f'working_context Updated:\n'
                     f'{pprint.pformat(self.working_context, width=log_wd)}')
-        if self.llama_interface.default_model != '':
-            self.ctx_tokens_used = self.llama_interface.count_tokens(self.working_context)
 
     def compact_context(self) -> None:
         """Compacts the context.
