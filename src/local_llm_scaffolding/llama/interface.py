@@ -20,12 +20,14 @@ from typing import Literal, TypedDict
 import logging
 import time
 import json
+import pprint
 
 from ..config.manager import ConfigManager
 from ..llama.manager import LlamaManager
 
 logger = logging.getLogger(__name__)
 logger.info(f'Logger "{logger.name}" Initiated.')
+log_wd = 120
 
 class GenerationResult(TypedDict):
     """final return type for chat completions"""
@@ -106,10 +108,12 @@ class LlamaInterface:
                                      'messages':context})
         try:
             response.raise_for_status()
+            logger.info(f'Raw Response from count_tokens:\n'
+                        f'{pprint.pformat(response.json(), width=log_wd)}')
         except:
             logger.error(f'Token count failed with status code '
                          f'[{response.status_code}]:\n'
-                         f'{json.dumps(response.json(), indent=4)}')
+                         f'{pprint.pformat(response.json(), width=log_wd)}')
         return int(response.json()['input_tokens'])
 
     def tokenize(self, content: str) -> int:
@@ -165,7 +169,7 @@ class LlamaInterface:
                     except json.decoder.JSONDecodeError:
                         prop_dict[propk] = str(propv)
                 logger.info(f'Requested model props:\n'
-                            f'{json.dumps(prop_dict, indent=4)}')
+                            f'{pprint.pformat(prop_dict, width=log_wd)}')
                 return prop_dict
         else:
             return {'model': 'unloaded'}
@@ -259,11 +263,11 @@ class LlamaInterface:
                                         f'[{r_json["error"]["code"]}] - '
                                         f'{r_json["error"]["message"]}\n'
                                         f'Raw JSON: \n'
-                                        f'{json.dumps(r_json, indent=4)}')
+                                        f'{pprint.pformat(r_json, width=log_wd)}')
                     else:
                         logger.critical(f'Generation Failed. Unrecoverable. \n'
                                         f'Raw JSON:\n'
-                                        f'{json.dumps(r_json, indent=4)}')
+                                        f'{pprint.pformat(r_json, width=log_wd)}')
                     return failed_generation
             try:
                 choice = response.json()['choices'][0]
@@ -279,12 +283,13 @@ class LlamaInterface:
                         tools = (message['tool_calls']
                                  if 'tool_calls' in message else None)
                         )
-                logger.info(f'Response Generated Successfully:\n{gen}')
+                logger.info(f'Response Generated Successfully:\n'
+                            f'{pprint.pformat(gen, width=log_wd)}')
                 return gen
             except KeyError:
                 logger.critical(f'Generation Failed. Response Schema Not Recognized:\n'
                                 f'Raw JSON:\n'
-                                f'{json.dumps(response.json(), indent=4)}')
+                                f'{pprint.pformat(response.json(), width=log_wd)}')
                 return failed_generation
         return failed_generation
 
