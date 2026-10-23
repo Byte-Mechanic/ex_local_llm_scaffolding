@@ -180,7 +180,7 @@ class ContextManager:
             chunk = 0
             self.compact_chunks[chunk] = ctx_range
         # Generate stats
-        before_tokens = llama.count_tokens(self.working_context)
+        before_tokens = len(json.dumps(self.working_context))
         # strip data not to be compacted
         if self.working_context[0]['role'] == 'system':
             sys_prompt = self.working_context.pop(0)
@@ -234,8 +234,8 @@ class ContextManager:
         # Apply to the working context
         self.working_context = copy.deepcopy(new_context)
         # Log stats
-        after_tokens = llama.count_tokens(new_context)
-        logger.info(f'Compaction Complete [{before_tokens}->{after_tokens}]')
+        after_tokens = len(json.dumps(new_context))
+        logger.info(f'Compaction Complete [~{before_tokens}->~{after_tokens}]')
 
     def compact_tool_use(self):
         """A stub method for compacting tool use specifically."""
