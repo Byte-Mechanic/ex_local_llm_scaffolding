@@ -9,7 +9,6 @@ with the server.
 Usage:
     >>> from llama.interface import LlamaInterface
     >>> interface = LlamaInterface(config, server_mgr)
-    >>> interface.count_tokens(context)
     >>> response = interface.chat_completions(model=model,
     ...                                     context=context,
     ...                                     tools=tools)
@@ -87,34 +86,6 @@ class LlamaInterface:
         raw_health = requests.get(f'http://{self.server}:{self.port}/health')
         raw_health.raise_for_status()
         return raw_health.json()
-
-    
-    def count_tokens(self, context: list[dict]) -> int:
-        """Counts the tokens in a message used for a request (list of dicts)
-
-        Args:
-            context (list[dict]): the context of the conversation
-
-        Returns:
-            int: the token count of the context provided
-
-        Raises:
-            requests.HTTPError:
-                upon any status code other than 200.
-        """
-        response = requests.post((f'http://{self.server}:{self.port}'
-                                  f'/v1/messages/count_tokens'),
-                                 json={'model':self.default_model,
-                                     'messages':context})
-        try:
-            response.raise_for_status()
-            logger.info(f'Raw Response from count_tokens:\n'
-                        f'{pprint.pformat(response.json(), width=log_wd)}')
-        except:
-            logger.error(f'Token count failed with status code '
-                         f'[{response.status_code}]:\n'
-                         f'{pprint.pformat(response.json(), width=log_wd)}')
-        return int(response.json()['input_tokens'])
 
     def tokenize(self, content: str) -> int:
         """Counts the tokens in a string of text.
