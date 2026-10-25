@@ -215,7 +215,11 @@ class LlamaInterface:
             try:
                 response.raise_for_status()
             except requests.HTTPError:
-                r_json = response.json()
+                if response.status_code == 412:
+                    logger.info('Returned status code 412 from server.'
+                                'Attempting compaction.')
+                    failed_generation['finish_reason'] = 'length'
+                    return failed_generation
                 if response.status_code in [425, 502, 503, 504]:
                     logger.info('Server responded with '
                                 '[{response.status_code}] Retrying...')
@@ -223,6 +227,7 @@ class LlamaInterface:
                     backoff *= 2
                     continue
                 else:
+                    r_json = response.json()
                     if 'error' in r_json:
                         if 'exceed_context_size_error' in r_json['error']['type']:
                             logger.info('Returned "exceed_context_size_error" '
