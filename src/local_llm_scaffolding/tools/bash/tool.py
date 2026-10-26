@@ -55,15 +55,15 @@ def command_filter(commands: list[str]) -> str|None:
             return 'ERROR: Command contains empty strings'
         if ' ' in command:
             return (f'ERROR: "{command}" not valid. spaces present in the'
-                    f' command. Each command and argument needs to be split'
-                    f' and spearate elements in the list.')
+                    f' command. Each command and argument needs to be its own '
+                    f'array element.')
         if command in denied_char:
             return (f'ERROR: {command}: You cannot use any of the following'
                     f' characters in your command:\n{denied_char}')
         ## Binary Guardrails
     else:
         if commands[0] not in allowlist:
-            return (f'"{command}" execution is denied. Only the following'
+            return (f'"{commands[0]}" execution is denied. Only the following'
                     f' binaries are allowed:\n{allowlist}')
         return None
 
