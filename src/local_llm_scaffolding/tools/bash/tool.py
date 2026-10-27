@@ -18,6 +18,8 @@ logger = logging.getLogger(__name__)
 logger.info(f'Logger "{logger.name}" Initiated.')
 
 sandbox_dir = Path('/home/reggie/')
+return_limit = 30000
+
 BWRAP_PREFIX = [
     'bwrap',
     '--ro-bind', '/usr', '/usr',
@@ -41,6 +43,8 @@ allowlist = ['tree', 'ls', 'touch', 'mkdir', 'cat', 'head', 'tail', 'wc',
 denied_char = ['|','>','<','||','|&']
 py_exec = ['python','python3']
 def command_filter(commands: list[str]) -> str|None:
+    if len(commands) == 0:
+        return (f'You sent no commands to the bash tool.')
     if commands[0] in py_exec:
         return None
     for command in commands:
@@ -70,29 +74,53 @@ def command_filter(commands: list[str]) -> str|None:
 def run(llama_interface: LlamaInterface, commands: list) -> str:
     logger.info(f'Bash tool executed with the command ([{commands}])')
     _filter = command_filter(commands)
+    if len(commands) == 0:
+        return _filter
     if commands[0] in py_exec:
         logger.info(f'Python execution detected.. Diverting to BWRAP execution..')
-        result = subprocess.run(BWRAP_PREFIX+commands, 
-                                stdin=subprocess.DEVNULL,
-                                stdout=subprocess.PIPE, 
-                                stderr=subprocess.STDOUT,
-                                cwd=sandbox_dir,
-                                shell=False, 
-                                text=True,
-                                timeout=300)
+        try:
+            result = subprocess.run(BWRAP_PREFIX+commands, 
+                                    stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.PIPE, 
+                                    stderr=subprocess.STDOUT,
+                                    cwd=sandbox_dir,
+                                    shell=False, 
+                                    text=True,
+                                    timeout=300)
+        except subprocess.TimeoutExpired:
+            result = ('ERROR: Your command took too long (over 5 minutes) to'
+                      ' execute. Please revise and limit the scope of your '
+                      'work so that your commands dont take so long to execute.')
+
         result = result.stdout
+        if len(result) > return_limit:
+            result = (f'{result[:return_limit]}\n\n\nThis python result has '
+                      f'been tuncated due to it being over 30,000 characters.'
+                      f' Try limiting your scope, printing more concisely, or '
+                      f'grabbing peices of a file at a time.')
         logger.info(f'Python Execution Result:\n{result}')
         return result
     elif not _filter:
-        result = subprocess.run(commands, 
-                                stdin=subprocess.DEVNULL,
-                                stdout=subprocess.PIPE, 
-                                stderr=subprocess.STDOUT,
-                                cwd=sandbox_dir,
-                                shell=False, 
-                                text=True,
-                                timeout=300)
+        try:
+            result = subprocess.run(commands, 
+                                    stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.PIPE, 
+                                    stderr=subprocess.STDOUT,
+                                    cwd=sandbox_dir,
+                                    shell=False, 
+                                    text=True,
+                                    timeout=300)
+        except subprocess.TimeoutExpired:
+            result = ('ERROR: Your command took too long (over 5 minutes) to'
+                      ' execute. Please revise and limit the scope of your '
+                      'work so that your commands dont take so long to execute.')
+
         result = result.stdout
+        if len(result) > return_limit:
+            result = (f'{result[:return_limit]}\n\n\nThis commands result has '
+                      f'been tuncated due to it being over 30,000 characters.'
+                      f' Try limiting your scope, or grabbing peices of a file'
+                      f' at a time.')
         logger.info(f'Bash Execution Result:\n{result}')
         return result
     else:
