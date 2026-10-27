@@ -57,10 +57,9 @@ def command_filter(commands: list[str]) -> str|None:
         ## Formatting Check
         if command == '':
             return 'ERROR: Command contains empty strings'
-        if ' ' in command:
-            return (f'ERROR: "{command}" not valid. spaces present in the'
-                    f' command. Each command and argument needs to be its own '
-                    f'array element.')
+        if ' ' in commands[0]:
+            return (f'ERROR: spaces present in the command. Each command and '
+                    f'argument needs to be its own array element. argv style.')
         if command in denied_char:
             return (f'ERROR: {command}: You cannot use any of the following'
                     f' characters in your command:\n{denied_char}')
