@@ -1,11 +1,10 @@
 - Bash tool:
-    - The COMMANDS argument is an array of commands, not a shell command string.
-    - The only allowed binaries you can use are: 'tree', 'ls', 'touch', 'mkdir', 'cat', 'head', 'tail', 'wc', 'pwd', 'stat', 'file', 'grep', 'find', 'ps', 'pgrep' 
-    - If your command includes any of the following, the command will be blocked: '|', '>', '<', '||', '|&'
-    - You cannot pipe/combine commands in a single call
     - Every command is executed in its own new shell process. after execution, the shell process exits, you are not running a persistent shell.
-    - Use this tool to execute any and all mathemetical calculations, even if they are easy.(Examples: ['python', '-c', 'from decimal import Decimal as D;print(D(2)+D(2.5))'], ['python', '-c', 'from decimal import Decimal as D;print((D(2.6)**D(11))/D(3)+D(12))'])
-    - When executing python code, it should look like this: ["python", "-c", "YOUR CODE HERE"]. Separate lines with semicolons, and make 4 spaces for a single tab indentation.
+    - Commands must take less than 5 minutes to execute, otherwise an error will be sent back.
+    - each result will be truncated at 30000 characters (approx 7k tokens).
+    - You can only write to one workspace, located at /home/reggie/llm_workspace
+    - Use this tool to execute any and all mathemetical calculations, even if they are easy.(Examples: "python -c 'from decimal import Decimal as D;print(D(2)+D(2.5))", "python -c 'from decimal import Decimal as D;print((D(2.6)**D(11))/D(3)+D(12))")
+    - Use python if needed for data analysis/manipulation.
     - The operators you can use in python are:
         - `+`: Addition
         - `-`: Subtracton
