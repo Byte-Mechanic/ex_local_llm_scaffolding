@@ -167,9 +167,16 @@ class ContextManager:
         logger.info(f'Starting Context Compaction...')
         llama = self.llama_interface
         first_chunk = False
+        # Find Cut Index
+        cut_idx = -2
+        for x in range(len(self.working_context)):
+            x = (x+1)*-1
+            if self.working_context[x]['role'] in ['assistant', 'user']:
+                cut_idx = x
+
         # Register compaction chunk in self.compact_chunks
         ctx_range: tuple = (self.full_context.index(self.working_context[1]),
-                            self.full_context.index(self.working_context[-2]))
+                            self.full_context.index(self.working_context[cut_idx]))
         if self.compact_chunks:
             comp_keys = list(self.compact_chunks.keys())
             comp_keys.sort()
@@ -193,8 +200,8 @@ class ContextManager:
                         f'{pprint.pformat(sys_prompt, width=log_wd)}')
         if len(self.working_context) > 2:
             last_msgs: list[dict] = []
-            last_msgs.append(self.working_context.pop(-2))
-            last_msgs.append(self.working_context.pop(-1))
+            for msg in range(cut_idx,0):
+                last_msgs.append(self.working_context.pop(msg))
             logger.info(f'Last messages preserved:\n'
                         f'{pprint.pformat(last_msgs, width=log_wd)}')
         else:
@@ -227,8 +234,8 @@ class ContextManager:
         sys_prompt['content'] += compact_msg
         # rebuild the context
         new_context = [sys_prompt]
-        if len(last_msgs) == 2:
-            new_context.extend([last_msgs[-2],last_msgs[-1]])
+        for msg in last_msgs:
+            new_context.extend([msg])
         logger.info(f'Post-Compaction Context:\n'
                     f'{pprint.pformat(new_context, width=log_wd)}')
         # Apply to the working context
