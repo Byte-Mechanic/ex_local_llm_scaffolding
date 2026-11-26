@@ -6,6 +6,7 @@ dev/
 **/cfg.json
 **/config.ini
 **/llama/build/bin/*
+**/llama/models/config.ini.*
 **/*.gguf
 **/*.BAK*
 **/*.egg
