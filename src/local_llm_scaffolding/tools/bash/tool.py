@@ -41,11 +41,11 @@ BWRAP_PREFIX = [
     '--',
 ]
 
-def run(llama_interface: LlamaInterface, commands: str) -> str:
+def run(llama_interface: LlamaInterface, command: str) -> str:
     logger.info(f'Bash tool attempting execution with the command '
-                f'([{commands}])')
+                f'([{command}])')
     try:
-        result = subprocess.run(BWRAP_PREFIX+['/usr/bin/sh', '-c', commands], 
+        result = subprocess.run(BWRAP_PREFIX+['/usr/bin/sh', '-c', command], 
                                 stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, 
                                 stderr=subprocess.STDOUT,

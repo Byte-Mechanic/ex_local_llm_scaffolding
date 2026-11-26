@@ -1,4 +1,5 @@
 - Bash tool:
+    - Your output needs to be a single string. Not an array.
     - Every command is executed in its own new shell process. after execution, the shell process exits, you are not running a persistent shell.
     - Commands must take less than 5 minutes to execute, otherwise an error will be sent back.
     - each result will be truncated at 30000 characters (approx 7k tokens).

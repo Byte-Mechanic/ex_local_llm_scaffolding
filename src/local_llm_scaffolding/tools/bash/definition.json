@@ -6,12 +6,12 @@
     "parameters": {
         "type": "object",
         "properties": {
-            "commands": {
+            "command": {
                 "type": "string",
                 "description": "The bash command string to be executed."
                 }
             },
-        "required": ["commands"]
+        "required": ["command"]
         }
     }
 }
