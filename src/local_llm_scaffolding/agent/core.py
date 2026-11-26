@@ -52,7 +52,7 @@ class Agent:
         self.context_manager: ContextManager = ContextManager(self.llama_interface)
         self.tools: Tools = Tools(self.llama_interface, self.context_manager)
         self.llama_interface.default_model = model
-        self.context_full_trigger:bool = False
+        self.context_full_trigger:int = 0
 
     def handle_tools(self, tools: list[dict]) -> None:
         """Handles tool execution.
@@ -95,7 +95,7 @@ class Agent:
             cprint(f'\nASSISTANT:\n{response["response"]}', 'green')
             self.handle_tools(response['tools'])
             response = self.generate_local()
-        if self.context_full_trigger == True:
+        if self.context_full_trigger == 2:
             cprint('[ Context is full. Please start a new chat. ]', 'red')
             return
         self.context_manager.add_assistant_msg(response)
@@ -141,11 +141,12 @@ class Agent:
                 context=self.context_manager.working_context,
                 tools=self.tools.tool_definitions if self.tools else None)
         if 'length' in generation['finish_reason']:
-            if self.context_full_trigger == True:
+            if self.context_full_trigger == 2:
                 return generation
-            self.context_full_trigger = True
+            self.context_full_trigger += 1
             self.context_manager.compact_context()
             return self.generate_local()
         else:
+            self.context_full_trigger = 0
             logger.info(f'Returning Generation Result:\n{json.dumps(generation, indent=4)}')
             return generation        
