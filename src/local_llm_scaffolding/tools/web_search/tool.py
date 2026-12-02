@@ -3,26 +3,40 @@
 
 """This tool searches and returns web results
 
-This tool gives the model the ability to seach the web with a given 'query' and
-get back the top '3' links' converted to markdown.
+This tool downloads the top 10 web page markdown files to the local conversatio
+directory, to then read later.
 """
 
 from ..utils import fetch_link_md
 import logging
 import requests
-import time
 import json
+import uuid
+import pathlib
+
 
 logger = logging.getLogger(__name__)
 logger.info(f'Logger "{logger.name}" Initiated.')
 
-search_result_limit = 3
+local_workspace = pathlib.Path('/home/reggie/llm_workspace/')
+
+
+# -> query & objective 
+#     > compile list of sources
+#     > Iterate through source_list
+#         > Check relevancy of source with smaller model > Return T/F Tool Call
+#         > With small model, and source converted to a string with line numbers, have the model generate an array of 2 element arrays, ech array element will contain the range of line numbers to keep for synthesis that would help serve the objective
+#         > Add range chosen to a list of chosen_sources
+#         > if chosen_sources is == to 10 or so, break
+#     >  Switch to the default model, use the original context, ask the model to determine which sources are absoutely needed for the objective, only pass oone tool, that lets it select individual sources from the array.
 
 def search(query) -> list[dict]:
     search_keep_keys = ['content', 'title', 'url', 'publishedDate', 'pubdate']
     try:
         raw_search = requests.post('http://localhost:8888/search',
-                                       data={'q': query, 'format': 'json'})
+                                       data={'q': query, 
+                                             'format': 'json',
+                                             'engines': 'google,duckduckgo'})
         raw_search.raise_for_status()
     except requests.HTTPError as e:
         error_text = (f'SearXNG instance could not be reached. '
@@ -37,30 +51,38 @@ def search(query) -> list[dict]:
                                for result in search_results]
     logger.info(f'Returning filtered_search_results...\n'
                 f'{json.dumps(filtered_search_results, indent=4)}')
-    return filtered_search_results[:search_result_limit]
+    return filtered_search_results[:10]
 
-def run(llama_interface: LlamaInterface, query: str, objective: str) -> list[dict]:
+def save_page(url: str) -> str:
     """
-    Enables the LM to search the web. Returns a list of dicts that
-    include info on each link.
+    Saves a given url to the model's workspace directory.
+    """
+    link_md = fetch_link_md(url)
+    local_file = local_workspace.joinpath(f'web_search/{uuid.uuid4()}.md')
+    if not (local_file.parent).exists():
+        (local_workspace.joinpath('web_search/')).mkdir()
+    with open(str(local_file), 'w') as page:
+        page.write(link_md)
+    return local_file
+
+def run(llama_interface: LlamaInterface, query: str) -> list[dict]:
+    """
+    Takes a given query and saves the top 10 pages in the search to the local
+    llm workspace directory.
 
     ARGS
     --------
-        query:          Search query output from the LLM
-        objective:      Search objective passed from the LLM. What exactly is
-            the LLM looking for. This defines whether the criteria
-            is broad or targeted.
+        query:          Search query input from the LLM
     
     RETURNS
     --------
-        list[dict]: List of synthesized sources
+        list[dict]: A list of search results, each page's information, plus 
+                    where the file was saved
     """
     logger.info("Executing web_search tool")
     results = search(query)
-    search_results = []
-    for result in results:
-        time.sleep(1)
-        logger.info(f'Fetching link:\n{result["url"]}...')
-        source_md = fetch_link_md(result['url'])
-        search_results.append({result['url'] : source_md})
-    return search_results
+    for idx,result in enumerate(results):
+        local_file = save_page(result['url'])
+        results[idx]['local_file'] = str(local_file)
+    return results
+

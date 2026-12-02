@@ -1,4 +1,14 @@
 - Web_Search:
-    - use this tool to find any information on the following:
-        - Information needed to ground an answer.
-        - Information on topics or areas in which the information chages rapidly or become stale quickly, including but not limited to:
+    - All pages found will be saved to your local workspace.
+    - Pages found, and which are relevant for your search, need to be read using bash.
+    - Reading pages means reading the full file, using the bash tool.
+    - When you encounter conflicting information, call another web_search targeted at that conflicting piece of information.
+    - The 'content' of the search results need to be used only to determine which sources to read. NOT to derive important information to the user. Information presented to the user needs to come from, and be supported by the read pages.
+    - For source coverage, every substancial or load bearing claim must have a 'tertiary source', 'authoritative source', or 'canonical reference' supporting it.
+    - you must prefer authoritative sources when available.
+    - Use the CRAP research methodology to help choose the right sources:
+        - Currency: When was it published or updated, and is it recent enough for your topic?
+        - Reliability: Is the claim backed by evidence, citations, and outside verification?
+        - Authority: Who is the author or publisher, and what are their credentials?
+        - Purpose/Point of View: Why does it exist? To inform, persuade, sell, or entertain? and is there bias?
+    
